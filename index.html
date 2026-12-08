@@ -45,6 +45,7 @@
   .tag { font-size:10px; font-weight:700; border-radius:99px; padding:3px 8px; background:#eef1f4; color:var(--mute); white-space:nowrap }
   .tag.trabajando { background:#fff2d8; color:#a86a00 } .tag.listo { background:#ddf5e7; color:#1d7a4b }
   .tag.caminando { background:#fde7df; color:#b4502f } .tag.durmiendo { background:#e8e6f6; color:#5a4fa8 }
+  .tag.programando { background:#e3f0ff; color:#2f6fb4 }
   ol { list-style:none; margin:0; padding:0; display:grid; gap:6px }
   ol li { font-size:12.5px; padding:7px 10px; background:#f6f8fa; border-radius:10px; line-height:1.35 }
   ol li .f { font:600 11.5px ui-monospace, Menlo, monospace; color:var(--accent); word-break:break-all }
@@ -106,7 +107,7 @@
     <button class="op" id="piso">🔎 Ver planta baja</button>
     <button class="op" id="casino">🎰 Casino</button>
     <button class="op" id="panel">👥 Equipo</button>
-    <a class="op" href="https://cibert99-svg.github.io/partidos/">📊 Partidos</a>
+    <a class="op" href="partidos.html">📊 Partidos</a>
     <button class="op" id="caminar">🚶 Caminar</button>
     <div id="estilos"></div>
   </nav>
@@ -140,7 +141,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ── Datos del equipo ───────────────────────────────────────────────────────
 const PUE = (window.PERSONAJES || {}).puestos || {};
-const nombre = p => (PUE[p] || {}).apodo || p;
+const nombre = p => (PUE[p] || {}).apodo || ({ angel: 'Nico' })[p] || p;
 const rol = p => (PUE[p] || {}).nombre || p;
 PUE.eduardo = { apodo: 'Eduardo', nombre: 'Casino · parlays', piel: '#d9a37a' };
 PUE.hanna = { apodo: 'Hanna', nombre: 'Casino · parlays', piel: '#e8c3a8' };
@@ -150,17 +151,17 @@ PUE.analista = { apodo: 'Profe Chema', nombre: 'Analista deportivo', piel: '#c98
 PUE['mercados-nba'] = { apodo: 'Coach Tere', nombre: 'Mercados NBA', piel: '#a8704a' };
 PUE['mercados-nfl'] = { apodo: 'Don Beto', nombre: 'Mercados NFL', piel: '#d8a47c' };
 PUE['mercados-futbol'] = { apodo: 'El Güero Nacho', nombre: 'Mercados fútbol', piel: '#f0c7a2' };
-PUE.angel = { apodo: 'Nando', nombre: 'Casino · parlays', piel: '#c98f65' };
+PUE.angel = { apodo: 'Nico', nombre: 'Casino · parlays', piel: '#c98f65' };
 const piel = p => (PUE[p] || {}).piel || '#d9a37a';
 const COLOR = { jefe:'#d97757', archivista:'#6aa86b', investigador:'#3f7fc4', secretario:'#8e5bb5', contador:'#2e8b57', farmacologa:'#d1607a',
   redactor:'#e0a93c', disenador:'#ea5f9f', editor:'#5b5fc7', tutor:'#26a69a', rescatista:'#e07a1f', becario:'#8fa1b3', analista:'#2f7dd1', 'mercados-nba':'#e8590c', 'mercados-nfl':'#2b8a3e', 'mercados-futbol':'#7048e8', eduardo:'#b8860b', angel:'#3b6fb6', hanna:'#3b6fe0', luna:'#e0457b', dahlia:'#2dd4ff' };
 const EMOJI = { jefe:'👔', archivista:'🗂️', investigador:'🔬', secretario:'📅', contador:'🧮', farmacologa:'💊', redactor:'✍️', disenador:'🎨',
   editor:'🎬', tutor:'📚', rescatista:'🚑', becario:'🧢', analista:'📊', 'mercados-nba':'🏀', 'mercados-nfl':'🏈', 'mercados-futbol':'⚽', eduardo:'🎰', angel:'🏀', hanna:'👓', luna:'💃', dahlia:'💃' };
 const QUE = {
-  hanna: 'Mayor de edad, chaparrita (1.40 m), con lentes cuadrados, flequillo, pelo negro con puntas azules, falda negra corta y medias de cuadros. Acompaña a Nando en el casino y tiene una opinión sobre cada parlay.',
+  hanna: 'Mayor de edad, chaparrita (1.40 m), con lentes cuadrados, flequillo, pelo negro con puntas azules, falda negra corta y medias de cuadros. Acompaña a Nico en el casino y tiene una opinión sobre cada parlay.',
   luna: 'Artista del show del casino: acrobacia en tubo sobre el escenario, con atuendo de playa y sombrero de sol.',
   dahlia: 'Artista del show del casino: acrobacia en tubo sobre el escenario, con atuendo de playa y sombrero de sol.',
-  eduardo: 'Experto (de mentiritas) en parlays. Se la pasa en el casino con Nando discutiendo la NBA, el fútbol y el americano. Todo con fichas de juguete.',
+  eduardo: 'Experto (de mentiritas) en parlays. Se la pasa en el casino con Nico discutiendo la NBA, el fútbol y el americano. Todo con fichas de juguete.',
   angel: 'Está en el casino con Eduardo armando parlays imaginarios de la NBA, el fútbol y el americano. Todo con fichas de juguete.',
   jefe: 'Recibe lo que pides, reparte el trabajo al compañero que le toca y te entrega el resultado final.',
   archivista: 'Ordena tu bóveda de Obsidian: procesa el inbox, enlaza notas, cuida las fichas de personas y caza enlaces rotos.',
@@ -201,11 +202,11 @@ const ESTILOS = {
 const Q = new URLSearchParams(location.search);
 const NUM = 3;
 const E = ESTILOS[NUM];
-const MUESTRA = true; // versión pública: demostración, sin datos reales
+const MUESTRA = true; // copia pública: demo sin datos reales
 document.getElementById('titulo').textContent = E.titulo;
 document.getElementById('subtitulo').textContent = 'Casino y oficina · 3D';
 const barra = document.getElementById('estilos');
-
+barra.insertAdjacentHTML('beforeend', '<a href="index.html">🗂️ Escritorios</a>');
 
 // ── Motor ──────────────────────────────────────────────────────────────────
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -516,6 +517,43 @@ FILA_B.forEach((p, i) => cubiculo(p, XS[i], 1.0, PAS_B));
 (() => {
   sofa(15.5, -12.0, 0, 3.2); bloque(1.4, .38, .8, E.mueble, 15.5, 0, -10.2); planta(19.2, -6.6, 1.2); planta(11.6, -12.3, 1.2); planta(19.2, -12.2, 1.3);
 })();
+// 🎄 Navidad: árbol, regalos, series de luces y nieve
+const NAV = { focos: [], nieve: null };
+(() => {
+  const COL = ['#ff3b3b', '#ffd54a', '#3ddc84', '#4aa8ff'];
+  const foco = (x, y, z, i, r = .06) => { const c = COL[i % 4], m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.2 }); const b = bola(r, m, x, y, z); b.castShadow = false; NAV.focos.push(m); return b };
+  const tx = -7, tz = 10.2;
+  cil(.12, .15, .45, '#6b4a2b', tx, 0, tz);
+  const v1 = mat('#1f7a3a', { r: .9 }), v2 = mat('#2a9149', { r: .9 });
+  const capas = [[1.3, 1.0, .4], [1.05, .9, 1.0], [.8, .8, 1.55], [.5, .7, 2.05]];
+  capas.forEach(([r, h, y], i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), i % 2 ? v2 : v1); m.position.set(tx, y + h / 2, tz); m.castShadow = true; scene.add(m) });
+  let n = 0;
+  capas.forEach(([r, h, y]) => { for (let k = 0; k < 9; k++) { const ang = k / 9 * Math.PI * 2 + y; foco(tx + Math.cos(ang) * r * .82, y + .2, tz + Math.sin(ang) * r * .82, n++, .07) } });
+  const estrella = bola(.17, mat('#ffd54a', { e: '#ffb800' }), tx, 2.88, tz); estrella.castShadow = false;
+  const luz = new THREE.PointLight('#ffcf7a', 6, 7, 2); luz.position.set(tx, 2.4, tz); scene.add(luz);
+  [[-.9, .5, '#d62b2b', '#ffd54a'], [.8, .7, '#2f6fb4', '#f7f7f2'], [.2, -1.0, '#3ddc84', '#d62b2b'], [-.6, -.8, '#ffd54a', '#2f6fb4'], [1.1, -.3, '#a05cd6', '#ffd54a']].forEach(([dx, dz, c, l], i) => {
+    const w = .35 + (i % 3) * .1; bloque(w, w * .8, w, c, tx + dx, 0, tz + dz); bloque(w + .01, w * .8 + .01, .06, l, tx + dx, 0, tz + dz); bloque(.06, w * .8 + .01, w + .01, l, tx + dx, 0, tz + dz);
+  });
+  // series de luces en las paredes de la oficina
+  let k = 0;
+  for (let x = X0 + 1; x <= X1 - 1; x += .7) foco(x, 2.75 + Math.sin(x * 1.3) * .08, Z0 + .3, k++);
+  for (let z = Z0 + 1; z <= Z1 - 1; z += .7) { foco(X0 + .3, 2.75 + Math.sin(z * 1.3) * .08, z, k++); foco(X1 - .3, 2.75 + Math.sin(z * 1.3) * .08, z, k++) }
+  // corona en la puerta
+  const corona = new THREE.Mesh(new THREE.TorusGeometry(.38, .1, 10, 24), mat('#1f7a3a')); corona.position.set(0, 2.85, Z1 + .2); scene.add(corona);
+  bola(.08, '#d62b2b', 0, 2.5, Z1 + .3);
+  // nieve
+  const N = 1200, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = -35 + Math.random() * 95; pos[i * 3 + 1] = Math.random() * 28; pos[i * 3 + 2] = -35 + Math.random() * 70 }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  NAV.nieve = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffffff', size: .16, transparent: true, opacity: .85, depthWrite: false }));
+  NAV.nieve.raycast = () => {}; NAV.nieve.userData.ignorar = true; scene.add(NAV.nieve);
+})();
+function navidad(t, dt) {
+  NAV.focos.forEach((m, i) => { m.emissiveIntensity = (Math.floor(t * 2) + i) % 3 ? 1.4 : .12 });
+  const p = NAV.nieve.geometry.attributes.position, a = p.array;
+  for (let i = 0; i < a.length; i += 3) { a[i + 1] -= dt * (1 + (i % 7) * .1); a[i] += Math.sin(t + i) * dt * .2; if (a[i + 1] < 0) a[i + 1] = 28 }
+  p.needsUpdate = true;
+}
 // ── Ala fsociety: planta baja (sala de servidores) + piso 1 (casino abierto) ─
 const H = 3.7, G = '#39ff14', VERDE = mat(G, { e: G }), ROSA = mat('#ff2d95', { e: '#ff2d95' });
 const ESC = { x0: X1 + 1.5, paso: .8, n: 14, z0: 10.9, z1: 12.5 }; ESC.x1 = ESC.x0 + ESC.n * ESC.paso;
@@ -529,7 +567,7 @@ let TV_CASINO = null;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(AW / 2.2, 26 / 2.2);
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(AW, Z1 - Z0), new THREE.MeshStandardMaterial({ map: tex, roughness: .5, metalness: .2 })); pl.rotation.x = -Math.PI / 2; pl.position.set(CXW, 0, 0); pl.receiveShadow = true; scene.add(pl);
   bloque(AW + .6, .54, Z1 - Z0 + .6, '#2a2c30', CXW, -.55, 0, scene, false);
-  pieza('x', AX, X2, 0, 3.2, Z0, PARED); pieza('x', AX, X2, 0, 3.2, Z1, PARED); pieza('z', Z0, Z1, X2, 0, 3.2, PARED);
+  pieza('x', AX, X2, 0, 3.2, Z0, PARED); pieza('x', AX, X2, 0, 3.2, Z1, PARED); pieza('z', Z0, Z1, 0, 3.2, X2, PARED);
   for (const y of [.15, 3.0]) { pieza('x', AX, X2, y, y + .05, Z0 + .12, VERDE, .06); pieza('x', AX, X2, y, y + .05, Z1 - .12, VERDE, .06); pieza('z', Z0, Z1, y, y + .05, X2 - .12, VERDE, .06) }
   // racks de servidores con ledcitos
   const rack = (x, z, dir) => {
@@ -578,7 +616,7 @@ let TV_CASINO = null;
   const baranda = (ax, a0, a1, fijo) => { pieza(ax, a0, a1, 0, 1.05, fijo, CRIS, .04); pieza(ax, a0, a1, 1.03, 1.08, fijo, VERDE, .06) };
   baranda('x', AX, X2, Z0 + .1); baranda('x', xS, X2, Z1 - .1); baranda('z', Z0, zN, AX + .1); baranda('x', AX, xS, zN); baranda('z', zN, Z1, xS); baranda('z', zN, Z1, X2 - .1);
   // pared de la pantalla grande (fondo este)
-  pieza('z', Z0, Z1, X2, 0, 3.0, '#0d0f12'); pieza('z', Z0, Z1, X2 - .12, 2.95, 3.0, VERDE, .06);
+  pieza('z', Z0, Z1, 0, 3.0, X2, '#0d0f12'); pieza('z', Z0, Z1, 2.95, 3.0, X2 - .12, VERDE, .06);
   // lluvia de código flotando (billboards sobre postes)
   const codigo = lienzo(2048, 128, (g, w, h) => { g.fillStyle = '#050806'; g.fillRect(0, 0, w, h); g.font = '700 15px ui-monospace, Menlo, monospace'; for (let x = 4; x < w; x += 16) { const n = 3 + Math.floor(Math.random() * 6), y0 = Math.random() * 100; for (let k = 0; k < n; k++) { g.fillStyle = `rgba(57,255,20,${1 - k / n * .8})`; g.fillText(String.fromCharCode(0x30A0 + Math.floor(Math.random() * 60)), x, y0 + k * 15) } } });
   lamina(AW - 3, .8, codigo, CXW, 2.9, Z0 + .3); for (const x of [AX + 2, CXW, X2 - 2]) bloque(.06, 2.5, .06, '#16181d', x, 0, Z0 + .28);
@@ -602,7 +640,7 @@ let TV_CASINO = null;
   let n = 0;
   for (let i = 0; i < 11; i++) { const x = AX + 3 + i * 2.2; maquina(x, Z0 + .8, 0, n++); if (x > xS + .6) maquina(x, Z1 - .7, Math.PI, n++) }
   for (let i = 0; i < 8; i++) { const x = AX + 4 + i * 2.2; maquina(x, -7.5, Math.PI, n++); maquina(x, -6.8, 0, n++); maquina(x, 6.4, Math.PI, n++); maquina(x, 7.1, 0, n++) }
-  // mesas de paño, ruleta y la mesa de Eduardo y Nando
+  // mesas de paño, ruleta y la mesa de Eduardo y Nico
   const mesa = (x, z, w, d) => { bloque(w + .16, .1, d + .16, '#3a2414', x, .7, z); bloque(w, .05, d, '#0f6b3a', x, .8, z); for (const dx of [-1, 1]) for (const dz of [-1, 1]) cil(.07, .07, .7, '#2a1a0e', x + dx * (w / 2 - .1), 0, z + dz * (d / 2 - .1)) };
   mesa(AX + 8, -1.5, 2.6, 1.2); mesa(AX + 8, 1.5, 2.6, 1.2); mesa(AX + 14, 0, 1.4, 2.4);
   for (const [x, z] of [[AX + 7, -2.5], [AX + 8.4, -2.5], [AX + 7, .5], [AX + 8.4, 2.5], [AX + 7, 2.5]]) { cil(.2, .2, .05, '#16181d', x, .55, z, scene, 10); cil(.03, .03, .55, '#55585e', x, 0, z, scene, 6) }
@@ -647,7 +685,7 @@ function pintarTV() {
     const t = lienzo(512, 192, (c) => { c.fillStyle = '#050806'; c.fillRect(0, 0, 512, 192); c.strokeStyle = '#39ff14'; c.lineWidth = 5; c.strokeRect(6, 6, 500, 180); c.fillStyle = '#39ff14'; c.shadowColor = '#39ff14'; c.shadowBlur = 16; c.textAlign = 'center'; c.font = '800 44px ui-monospace, Menlo, monospace'; txt.split('|').forEach((l, i, a) => c.fillText(l, 256, 96 + i * 52 - (a.length - 1) * 22)) });
     bloque(.1, 2.1, .1, '#16181d', x, 0, z); const l = lamina(1.9, .72, t, x, 1.95, z + (rotY ? -.08 : .08), rotY);
   };
-  totem('hello,|friend.', -2.2, 11.2, 0); totem('control is|an illusion', -17.5, 3.2, 0); totem('root@angel:~#', 17.6, 8.8, Math.PI / 2 * 0);
+  totem('hello,|friend.', -2.2, 11.2, 0); totem('control is|an illusion', -17.5, 3.2, 0); totem('root@fsociety:~#', 17.6, 8.8, Math.PI / 2 * 0);
 })();
 
 // Zona colaborativa (centro, junto a los elevadores)
@@ -808,6 +846,11 @@ function personaje(p) {
   if (r.audifonos) { bloque(.62, .05, .08, '#2a2a30', 0, .66, 0, cabeza); bloque(.08, .2, .2, r.audifonos, -.3, .2, 0, cabeza); bloque(.08, .2, .2, r.audifonos, .3, .2, 0, cabeza) }
   if (r.diadema) { bloque(.6, .04, .06, '#2a2a30', 0, .55, 0, cabeza); bloque(.06, .14, .14, '#4a4a52', .28, .2, 0, cabeza); const m = bloque(.03, .03, .26, '#4a4a52', .24, .12, .14, cabeza); m.rotation.y = -.5 }
   if (r.lapiz) { const l = bloque(.03, .03, .24, '#f2c230', .27, .32, .02, cabeza); l.rotation.x = .3 }
+  // 🎅 Gorro navideño
+  { const yG = (r.casco || r.birrete || r.sombrero || r.gorro || r.gorra || r.boina || r.visera) ? .66 : .54;
+    cil(.3, .3, .09, '#f7f7f2', 0, yG, 0, cabeza, 14);
+    const cono = cil(0, .26, .4, mat('#d62b2b', { r: .9 }), 0, yG + .07, 0, cabeza, 14); cono.rotation.z = -.25; cono.position.x = .06;
+    bola(.075, '#f7f7f2', .16, yG + .46, 0, cabeza) }
   const carpeta = bloque(.36, .04, .28, '#f2c46d', 0, 1.05, .42, cuerpo); carpeta.visible = false;
   if (r.escala) raiz.scale.set(...r.escala);
   return { raiz, cuerpo, piernas, brazos, cabeza, craneo, caraA, caraD, carpeta };
@@ -886,7 +929,8 @@ function animar(a, t) {
     y = -.27; pi = pd = -Math.PI / 2;
     if (a.trabajando) { bi = -1.25 + Math.sin(t * 16) * .07; bd = -1.25 + Math.sin(t * 16 + Math.PI) * .07; ca = .1 }
     else if (a.dormido) { bi = bd = -.4; ca = .42 + Math.sin(t * 1.6) * .03 }
-    else { bi = bd = -.5; ca = habla ? Math.sin(t * 6) * .05 : 0; cy = Math.sin(t * .7 + a.p.length) * .6 }
+    else if (a.voltea) { bi = bd = -.9; cy = a.voltea; ca = habla ? Math.sin(t * 6) * .05 : 0 }
+    else { const k = a.p.length; bi = -1.2 + Math.sin(t * 9 + k) * .06; bd = -1.2 + Math.sin(t * 9 + k + Math.PI) * .06; ca = .08; cy = habla ? Math.sin(t * 2) * .15 : 0 }
   } else if (camina) {
     const s = Math.sin(t * 9.5); pi = s * .6; pd = -s * .6; y = Math.abs(Math.cos(t * 9.5)) * .04;
     if (a.lleva) bi = bd = -.95; else { bi = -s * .5; bd = s * .5 }
@@ -895,12 +939,12 @@ function animar(a, t) {
   P.cuerpo.position.y = y;
   P.piernas[0].rotation.x = pi; P.piernas[1].rotation.x = pd;
   P.brazos[0].rotation.x = bi; P.brazos[1].rotation.x = bd;
-  P.brazos[0].rotation.z = a.sentado && a.trabajando ? .15 : 0; P.brazos[1].rotation.z = a.sentado && a.trabajando ? -.15 : 0;
+  const teclea = a.sentado && !a.dormido && !a.voltea; P.brazos[0].rotation.z = teclea ? .15 : 0; P.brazos[1].rotation.z = teclea ? -.15 : 0;
   P.cabeza.rotation.x = ca; P.cabeza.rotation.y = cy;
   const cara = a.sentado && a.dormido ? P.caraD : P.caraA; if (P.craneo.material[4] !== cara) P.craneo.material[4] = cara;
   P.carpeta.visible = !!a.lleva;
   const m = PANT[a.p];
-  if (m) { const c = a.trabajando ? (Math.floor(t * 2.5) % 2 ? '#8fe0ff' : '#6fcdf2') : (a.dormido ? '#0b1520' : '#3e8ed0'); m.emissive.set(c); m.color.set(c) }
+  if (m) { const c = a.trabajando ? (Math.floor(t * 2.5) % 2 ? '#8fe0ff' : '#6fcdf2') : (a.dormido ? '#0b1520' : (Math.floor(t * 1.5 + a.p.length) % 2 ? '#3ddc84' : '#2fbf71')); m.emissive.set(c); m.color.set(c) }
   if (frente !== undefined && a.sentado) P.raiz.rotation.y = 0;
 }
 
@@ -912,7 +956,7 @@ for (const p of ACT) {
   capas.append(e, g); ETQ[p] = { e, g };
 }
 const ZONAS = [['Dirección', -15.5, 2.9, -12.4], ['Casino fsociety · piso 1 🎰', 34, H + 3.0, -11.8], ['Cafetería', 16.6, 2.2, -3.2], ['Lounge', -16, 1.4, 4.2],
-  ['Recepción', 0, 1.6, 11.4], ['Zona colaborativa', 0, 2.9, -12.4]].map(([t, x, y, z]) => { const d = document.createElement('div'); d.className = 'zona'; d.textContent = t; capas.append(d); return { d, v: new THREE.Vector3(x, y, z) } });
+  ['Recepción', 0, 1.6, 11.4], ['🎄 ¡Feliz Navidad!', -7, 3.4, 10.2], ['Zona colaborativa', 0, 2.9, -12.4]].map(([t, x, y, z]) => { const d = document.createElement('div'); d.className = 'zona'; d.textContent = t; capas.append(d); return { d, v: new THREE.Vector3(x, y, z) } });
 const _v = new THREE.Vector3();
 function aPantalla(v) { _v.copy(v).project(camera); return { x: (_v.x + 1) / 2 * innerWidth, y: (1 - _v.y) / 2 * innerHeight, ok: _v.z < 1 && _v.z > -1 } }
 function etiquetas() {
@@ -989,14 +1033,14 @@ renderer.domElement.addEventListener('pointermove', e => { const t = performance
 
 // ── Panel ──────────────────────────────────────────────────────────────────
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function estadoDe(a) { return a.ruta.length ? ['caminando', 'caminando'] : a.casino ? ['listo', 'en el casino 🎰'] : a.vida && !a.trabajando ? ['listo', 'conviviendo 😄'] : a.trabajando ? ['trabajando', 'trabajando'] : a.dormido ? ['durmiendo', 'durmiendo'] : ['listo', 'en su lugar'] }
+function estadoDe(a) { return a.ruta.length ? ['caminando', 'caminando'] : a.casino ? ['listo', 'en el casino 🎰'] : a.trabajando ? ['trabajando', 'trabajando'] : a.dormido ? ['durmiendo', 'durmiendo'] : a.voltea ? ['programando', 'hablando de IA 🤖'] : ['programando', 'programando 💻'] }
 let DATOS = null;
 function pintarFicha() {
   const f = document.getElementById('ficha'); if (!SEL) { f.hidden = true; return }
   const p = SEL, a = AG[p], [cl, tx] = estadoDe(a);
   const hist = (DATOS && DATOS.historial && DATOS.historial[p]) || [];
   const movs = historial.filter(h => h.de === p || h.para === p).slice(0, 5);
-  const ahora = a.ruta.length && a.lleva ? `📁 Llevando ${a.lleva}` : a.trabajando && a.tarea ? a.tarea : a.baile ? '💃 En pleno show en el escenario' : a.casino ? '🎰 Armando parlays (de mentiritas) en el casino' : a.dormido ? '💤 Oficina cerrada: durmiendo' : a.vida ? '😄 Despejándose un rato; si llega trabajo, se enfoca' : '☕ En su lugar, listo para lo que sigue';
+  const ahora = a.ruta.length && a.lleva ? `📁 Llevando ${a.lleva}` : a.trabajando && a.tarea ? a.tarea : a.baile ? '💃 En pleno show en el escenario' : a.casino ? '🎰 Armando parlays (de mentiritas) en el casino' : a.dormido ? '💤 Oficina cerrada: durmiendo' : a.vida ? '😄 Despejándose un rato; si llega trabajo, se enfoca' : '💻 Programando en su escritorio y platicando de IA; si llega chamba, se enfoca';
   f.hidden = false;
   f.innerHTML = `<div class="cab"><div class="ava" style="background:${COLOR[p]}22">${EMOJI[p]}</div><div><b>${esc(nombre(p))}</b><small>${esc(rol(p))}</small></div><span class="tag ${cl}">${tx}</span></div>
     <p>${esc(QUE[p])}</p>
@@ -1072,7 +1116,7 @@ function pintarPill() {
   el.className = 'pill vidrio' + (enVivo || MUESTRA ? ' vivo' : '');
   el.lastChild.textContent = CERRADA ? 'Oficina cerrada 🌙 · di «buenos días equipo»' : alguien ? 'En vivo · trabajando' : 'Oficina activa · conviviendo 😄';
 }
-leer(); setInterval(leer, 1000);
+for (const p of ORDEN) AG[p].dormido = false; pintarPill(); // copia pública: no lee el estado real de la Mac
 
 if (MUESTRA) {
   const s = { jefe: '📋 reparte tareas', investigador: '🔍 busca fuentes', farmacologa: '🧮 calcula goteos', secretario: '📧 revisa correos', disenador: '🎨 diseña la expo' };
@@ -1102,7 +1146,7 @@ const FRASES = {
   jefe: ['Qué buen equipo tengo 👔', 'Cuando llegue chamba, todos a su lugar 💼'],
   becario: ['¡Yo cuido la recepción! 🧢', '¿Alguien quiere café? ☕'],
 };
-const GENERICAS = ['¿Viste el partido de anoche? ⚽', 'Ya quiero que sea viernes 🎉', '¿Quién trae cambio para el café? ☕', 'Dicen que hoy llueve 🌧️', 'Mi planta ya creció 🌱', 'Hoy sí termino mis pendientes 💪', 'Nando va a sacar 10 en el quiz 📚', '¿Ya vieron el casino? 🎰', 'Hello, friend. 👋', 'Control is an illusion 🧠', '¿Alguien hackeó mi café? ☕', 'Dicen que E Corp nos vigila 👀', 'Hoy no duermo, tengo código pendiente 💻', 'exit(0); y a descansar 🌙'];
+const GENERICAS = ['¿Viste el partido de anoche? ⚽', 'Ya quiero que sea viernes 🎉', '¿Quién trae cambio para el café? ☕', 'Dicen que hoy llueve 🌧️', 'Mi planta ya creció 🌱', 'Hoy sí termino mis pendientes 💪', 'Nico va a sacar 10 en el quiz 📚', '¿Ya vieron el casino? 🎰', 'Hello, friend. 👋', 'Control is an illusion 🧠', '¿Alguien hackeó mi café? ☕', 'Dicen que E Corp nos vigila 👀', 'Hoy no duermo, tengo código pendiente 💻', 'exit(0); y a descansar 🌙'];
 const DICE = { cafe: ['☕ ¡Un cafecito!', 'Necesito cafeína 😴', 'Café para el cuerpo ☕'], lounge: ['😌 Un descansito', 'Qué rico el sillón 🛋️', 'Despejando la mente 🧘'], recepcion: ['¿Hay correo, Toñito? 📬', '¿Qué tal, Toñito? 👋', 'Vengo a chismear 😄'], pasear: ['🚶 Estirando las piernas', 'Voy por una idea 💡'] };
 const SITIOS = {
   cafe: [{ x: 17.9, z: -2.4, dir: Math.PI / 2 }, { x: 17.9, z: 0.0, dir: Math.PI / 2 }, { x: 17.9, z: 1.8, dir: Math.PI / 2 }],
@@ -1160,13 +1204,38 @@ async function charla(a, tk) {
   }
   await Promise.all([[a, tk], [b, tkb]].map(async ([x, t]) => { if (x.vida === t) { await irCasa(x); if (x.vida === t) x.vida = null } }));
 }
-setInterval(() => {
+// 🎄 Modo Navidad: nadie pasea; los libres programan en su escritorio y platican de IA con su vecino
+const TEMAS_IA = [
+  ['¿Ya probaste Gemini por terminal? 🤖', '¡Sí! agy contestó en 11 segundos 🔥', 'Igual lo verifica Doc Memo 😎'],
+  ['Estoy armando un agente que lee PDFs largos 📄', 'Que cite la página de donde saca todo 📌'],
+  ['¿Qué opinas de los agentes que trabajan solos? 🤖', 'Bien, mientras alguien revise lo que entregan ✅'],
+  ['Mi prompt quedó de 3 líneas y funcionó mejor 😮', 'Menos es más: instrucciones claras ✍️'],
+  ['¿RAG o meter todo al contexto? 🤔', 'Para la bóveda completa, RAG 🗂️', 'Y para un PDF, contexto largo y listo 📄'],
+  ['Le pedí a la IA un villancico en Python 🎄', 'print("Feliz Navidad 🎶" * 3)'],
+  ['Las alucinaciones son el Grinch de la IA 👹', 'Por eso citamos fuentes siempre 📚'],
+  ['¿Fine-tuning o buen prompt? 🧪', 'Primero prompt, luego ejemplos, al último fine-tuning'],
+  ['Ya automaticé mi parte del reporte 🧾', 'Pásame el script, lo reviso con Codex 🔍'],
+  ['Santa debería usar un agente para repartir 🎅', 'Un modelo de rutas y cero retrasos 🛷'],
+  ['¿Claude, Gemini o ChatGPT? 🤖', 'Cada uno para lo suyo; el equipo es lo que gana 🤝'],
+  ['Estoy aprendiendo sobre MCP 🔌', 'Conecta la IA con las apps, está buenísimo'],
+];
+const SOLO_IA = ['💻 Refactorizando mi script…', '🤖 Probando un prompt nuevo', 'git commit -m "feliz navidad" 🎄', '🧠 Leyendo sobre agentes de IA', '⌨️ Debuggeando… ya casi', '✅ Tests en verde', '🐍 Python y chocolate caliente ☕', '📊 Entrenando un modelito de prueba', '🔍 Revisando código con Codex'];
+const NAVIDAD = ['🎄 ¡Feliz Navidad, equipo!', '🎅 Jo, jo, jo… a programar', '🎁 ¿Quién me tocó en el intercambio?', '⛄ Hace frío, otro cafecito', '🌟 Ya casi es Nochebuena', '🍪 Traje galletas para todos'];
+const VECINOS = p => { for (const F of [FILA_A, FILA_B]) { const i = F.indexOf(p); if (i >= 0) return [F[i - 1], F[i + 1]].filter(Boolean) } return [] };
+const libreEsc = a => a && a.sentado && !a.ruta.length && !a.trabajando && !a.dormido && !a.ocupado && !a.casaP && !a.charlando;
+setInterval(async () => {
   if (CERRADA) return;
-  if (ORDEN.filter(p => AG[p].vida).length >= 5) return;
-  for (const p of ORDEN) { const a = AG[p]; if (a.vida || a.trabajando || a.ocupado || a.casaP || !a.sentado) continue; if (Math.random() < .03) { vida(a); break } }
-}, 1500);
+  const libres = ORDEN.filter(p => libreEsc(AG[p])); if (!libres.length) return;
+  const a = AG[al(libres)], vec = VECINOS(a.p).filter(p => libreEsc(AG[p]));
+  if (vec.length && Math.random() < .6) {
+    const b = AG[al(vec)], tema = al(TEMAS_IA), hacia = (x, y) => LUG[y.p].asiento.x > LUG[x.p].asiento.x ? .9 : -.9;
+    a.charlando = b.charlando = true; a.voltea = hacia(a, b); b.voltea = hacia(b, a);
+    for (let i = 0; i < tema.length; i++) { const q = i % 2 ? b : a; if (a.trabajando || b.trabajando || a.ocupado || b.ocupado) break; decir(q, tema[i], 3400); await espera(3700) }
+    a.voltea = b.voltea = 0; a.charlando = b.charlando = false;
+  } else decir(a, al(Math.random() < .35 ? NAVIDAD : SOLO_IA), 3200);
+}, 4000);
 
-// ── Casino: Eduardo y Nando hablando de parlays ──
+// ── Casino: Eduardo y Nico hablando de parlays ──
 const CHARLA = [
   ['Parlay de tres patas: Lakers, Celtics y over del Warriors 🏀', 'Con tres patas el pago se ve rico, pero si una falla se cae todo 😅'],
   ['¿Y si le metemos Real Madrid gana y América gana? ⚽', 'Los favoritos pagan poquito, hay que buscar valor, Eduardo'],
@@ -1188,7 +1257,7 @@ const CHARLA = [
     if (mira) { E_.dir = Math.PI / 2; A_.dir = Math.PI / 2; AG.hanna.dir = Math.PI / 2 } else { E_.dir = 0; A_.dir = Math.PI; AG.hanna.dir = Math.PI }
     decir(turno ? E_ : A_, par[0], 4200); await espera(4600);
     decir(turno ? A_ : E_, par[1], 4200); await espera(4800);
-    if (Math.random() < .45) { decir(AG.hanna, al(['Yo apostaría por el under 👓', 'Qué aburridos, busquen algo emocionante 💙', 'Mientras sean fichas de mentiritas… 😏', 'Eduardo, tu parlay huele a derrota 😂', 'Nando, tú sí sabes 👓']), 3800); await espera(4000) }
+    if (Math.random() < .45) { decir(AG.hanna, al(['Yo apostaría por el under 👓', 'Qué aburridos, busquen algo emocionante 💙', 'Mientras sean fichas de mentiritas… 😏', 'Eduardo, tu parlay huele a derrota 😂', 'Nico, tú sí sabes 👓']), 3800); await espera(4000) }
     E_.dir = 0; A_.dir = Math.PI; turno = !turno; pintarTV();
   }
 })();
@@ -1334,7 +1403,7 @@ function cuadro() {
   const dt = Math.min(.05, reloj.getDelta()), t = reloj.elapsedTime;
   for (const p of ACT) { mover(AG[p], dt); animar(AG[p], t) }
   for (const q of ['luna', 'dahlia']) { const b = AG[q], ang = t * .9 + b.baile.f; b.x = b.baile.cx + Math.cos(ang) * .5; b.z = b.baile.cz + Math.sin(ang) * .5; b.dir = Math.atan2(Math.cos(ang), Math.sin(ang)) }
-  vigilarTrabajo();
+  vigilarTrabajo(); navidad(t, dt);
   avanzarVuelo(dt); moverCamara(dt); seguir(); controls.update();
   renderer.render(scene, camera); etiquetas();
   if (t - ultimoPanel > .4) { ultimoPanel = t; pintarEquipo(); if (SEL) { const f = document.getElementById('ficha'); const tag = f.querySelector('.tag'); const [cl, tx] = estadoDe(AG[SEL]); if (tag && tag.textContent !== tx) pintarFicha() } }
