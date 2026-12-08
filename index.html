@@ -141,7 +141,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ── Datos del equipo ───────────────────────────────────────────────────────
 const PUE = (window.PERSONAJES || {}).puestos || {};
-const nombre = p => (PUE[p] || {}).apodo || ({ angel: 'Nico' })[p] || p;
+const nombre = p => (PUE[p] || {}).apodo || ({ angel: 'Hadex' })[p] || p;
 const rol = p => (PUE[p] || {}).nombre || p;
 PUE.eduardo = { apodo: 'Eduardo', nombre: 'Casino · parlays', piel: '#d9a37a' };
 PUE.hanna = { apodo: 'Hanna', nombre: 'Casino · parlays', piel: '#e8c3a8' };
@@ -151,17 +151,17 @@ PUE.analista = { apodo: 'Profe Chema', nombre: 'Analista deportivo', piel: '#c98
 PUE['mercados-nba'] = { apodo: 'Coach Tere', nombre: 'Mercados NBA', piel: '#a8704a' };
 PUE['mercados-nfl'] = { apodo: 'Don Beto', nombre: 'Mercados NFL', piel: '#d8a47c' };
 PUE['mercados-futbol'] = { apodo: 'El Güero Nacho', nombre: 'Mercados fútbol', piel: '#f0c7a2' };
-PUE.angel = { apodo: 'Nico', nombre: 'Casino · parlays', piel: '#c98f65' };
+PUE.angel = { apodo: 'Hadex', nombre: 'Casino · parlays', piel: '#c98f65' };
 const piel = p => (PUE[p] || {}).piel || '#d9a37a';
 const COLOR = { jefe:'#d97757', archivista:'#6aa86b', investigador:'#3f7fc4', secretario:'#8e5bb5', contador:'#2e8b57', farmacologa:'#d1607a',
   redactor:'#e0a93c', disenador:'#ea5f9f', editor:'#5b5fc7', tutor:'#26a69a', rescatista:'#e07a1f', becario:'#8fa1b3', analista:'#2f7dd1', 'mercados-nba':'#e8590c', 'mercados-nfl':'#2b8a3e', 'mercados-futbol':'#7048e8', eduardo:'#b8860b', angel:'#3b6fb6', hanna:'#3b6fe0', luna:'#e0457b', dahlia:'#2dd4ff' };
 const EMOJI = { jefe:'👔', archivista:'🗂️', investigador:'🔬', secretario:'📅', contador:'🧮', farmacologa:'💊', redactor:'✍️', disenador:'🎨',
   editor:'🎬', tutor:'📚', rescatista:'🚑', becario:'🧢', analista:'📊', 'mercados-nba':'🏀', 'mercados-nfl':'🏈', 'mercados-futbol':'⚽', eduardo:'🎰', angel:'🏀', hanna:'👓', luna:'💃', dahlia:'💃' };
 const QUE = {
-  hanna: 'Mayor de edad, chaparrita (1.40 m), con lentes cuadrados, flequillo, pelo negro con puntas azules, falda negra corta y medias de cuadros. Acompaña a Nico en el casino y tiene una opinión sobre cada parlay.',
+  hanna: 'Mayor de edad, chaparrita (1.40 m), con lentes cuadrados, flequillo, pelo negro con puntas azules, falda negra corta y medias de cuadros. Acompaña a Hadex en el casino y tiene una opinión sobre cada parlay.',
   luna: 'Artista del show del casino: acrobacia en tubo sobre el escenario, con atuendo de playa y sombrero de sol.',
   dahlia: 'Artista del show del casino: acrobacia en tubo sobre el escenario, con atuendo de playa y sombrero de sol.',
-  eduardo: 'Experto (de mentiritas) en parlays. Se la pasa en el casino con Nico discutiendo la NBA, el fútbol y el americano. Todo con fichas de juguete.',
+  eduardo: 'Experto (de mentiritas) en parlays. Se la pasa en el casino con Hadex discutiendo la NBA, el fútbol y el americano. Todo con fichas de juguete.',
   angel: 'Está en el casino con Eduardo armando parlays imaginarios de la NBA, el fútbol y el americano. Todo con fichas de juguete.',
   jefe: 'Recibe lo que pides, reparte el trabajo al compañero que le toca y te entrega el resultado final.',
   archivista: 'Ordena tu bóveda de Obsidian: procesa el inbox, enlaza notas, cuida las fichas de personas y caza enlaces rotos.',
@@ -640,7 +640,7 @@ let TV_CASINO = null;
   let n = 0;
   for (let i = 0; i < 11; i++) { const x = AX + 3 + i * 2.2; maquina(x, Z0 + .8, 0, n++); if (x > xS + .6) maquina(x, Z1 - .7, Math.PI, n++) }
   for (let i = 0; i < 8; i++) { const x = AX + 4 + i * 2.2; maquina(x, -7.5, Math.PI, n++); maquina(x, -6.8, 0, n++); maquina(x, 6.4, Math.PI, n++); maquina(x, 7.1, 0, n++) }
-  // mesas de paño, ruleta y la mesa de Eduardo y Nico
+  // mesas de paño, ruleta y la mesa de Eduardo y Hadex
   const mesa = (x, z, w, d) => { bloque(w + .16, .1, d + .16, '#3a2414', x, .7, z); bloque(w, .05, d, '#0f6b3a', x, .8, z); for (const dx of [-1, 1]) for (const dz of [-1, 1]) cil(.07, .07, .7, '#2a1a0e', x + dx * (w / 2 - .1), 0, z + dz * (d / 2 - .1)) };
   mesa(AX + 8, -1.5, 2.6, 1.2); mesa(AX + 8, 1.5, 2.6, 1.2); mesa(AX + 14, 0, 1.4, 2.4);
   for (const [x, z] of [[AX + 7, -2.5], [AX + 8.4, -2.5], [AX + 7, .5], [AX + 8.4, 2.5], [AX + 7, 2.5]]) { cil(.2, .2, .05, '#16181d', x, .55, z, scene, 10); cil(.03, .03, .55, '#55585e', x, 0, z, scene, 6) }
@@ -1146,7 +1146,7 @@ const FRASES = {
   jefe: ['Qué buen equipo tengo 👔', 'Cuando llegue chamba, todos a su lugar 💼'],
   becario: ['¡Yo cuido la recepción! 🧢', '¿Alguien quiere café? ☕'],
 };
-const GENERICAS = ['¿Viste el partido de anoche? ⚽', 'Ya quiero que sea viernes 🎉', '¿Quién trae cambio para el café? ☕', 'Dicen que hoy llueve 🌧️', 'Mi planta ya creció 🌱', 'Hoy sí termino mis pendientes 💪', 'Nico va a sacar 10 en el quiz 📚', '¿Ya vieron el casino? 🎰', 'Hello, friend. 👋', 'Control is an illusion 🧠', '¿Alguien hackeó mi café? ☕', 'Dicen que E Corp nos vigila 👀', 'Hoy no duermo, tengo código pendiente 💻', 'exit(0); y a descansar 🌙'];
+const GENERICAS = ['¿Viste el partido de anoche? ⚽', 'Ya quiero que sea viernes 🎉', '¿Quién trae cambio para el café? ☕', 'Dicen que hoy llueve 🌧️', 'Mi planta ya creció 🌱', 'Hoy sí termino mis pendientes 💪', 'Hadex va a sacar 10 en el quiz 📚', '¿Ya vieron el casino? 🎰', 'Hello, friend. 👋', 'Control is an illusion 🧠', '¿Alguien hackeó mi café? ☕', 'Dicen que E Corp nos vigila 👀', 'Hoy no duermo, tengo código pendiente 💻', 'exit(0); y a descansar 🌙'];
 const DICE = { cafe: ['☕ ¡Un cafecito!', 'Necesito cafeína 😴', 'Café para el cuerpo ☕'], lounge: ['😌 Un descansito', 'Qué rico el sillón 🛋️', 'Despejando la mente 🧘'], recepcion: ['¿Hay correo, Toñito? 📬', '¿Qué tal, Toñito? 👋', 'Vengo a chismear 😄'], pasear: ['🚶 Estirando las piernas', 'Voy por una idea 💡'] };
 const SITIOS = {
   cafe: [{ x: 17.9, z: -2.4, dir: Math.PI / 2 }, { x: 17.9, z: 0.0, dir: Math.PI / 2 }, { x: 17.9, z: 1.8, dir: Math.PI / 2 }],
@@ -1235,7 +1235,7 @@ setInterval(async () => {
   } else decir(a, al(Math.random() < .35 ? NAVIDAD : SOLO_IA), 3200);
 }, 4000);
 
-// ── Casino: Eduardo y Nico hablando de parlays ──
+// ── Casino: Eduardo y Hadex hablando de parlays ──
 const CHARLA = [
   ['Parlay de tres patas: Lakers, Celtics y over del Warriors 🏀', 'Con tres patas el pago se ve rico, pero si una falla se cae todo 😅'],
   ['¿Y si le metemos Real Madrid gana y América gana? ⚽', 'Los favoritos pagan poquito, hay que buscar valor, Eduardo'],
@@ -1257,7 +1257,7 @@ const CHARLA = [
     if (mira) { E_.dir = Math.PI / 2; A_.dir = Math.PI / 2; AG.hanna.dir = Math.PI / 2 } else { E_.dir = 0; A_.dir = Math.PI; AG.hanna.dir = Math.PI }
     decir(turno ? E_ : A_, par[0], 4200); await espera(4600);
     decir(turno ? A_ : E_, par[1], 4200); await espera(4800);
-    if (Math.random() < .45) { decir(AG.hanna, al(['Yo apostaría por el under 👓', 'Qué aburridos, busquen algo emocionante 💙', 'Mientras sean fichas de mentiritas… 😏', 'Eduardo, tu parlay huele a derrota 😂', 'Nico, tú sí sabes 👓']), 3800); await espera(4000) }
+    if (Math.random() < .45) { decir(AG.hanna, al(['Yo apostaría por el under 👓', 'Qué aburridos, busquen algo emocionante 💙', 'Mientras sean fichas de mentiritas… 😏', 'Eduardo, tu parlay huele a derrota 😂', 'Hadex, tú sí sabes 👓']), 3800); await espera(4000) }
     E_.dir = 0; A_.dir = Math.PI; turno = !turno; pintarTV();
   }
 })();
