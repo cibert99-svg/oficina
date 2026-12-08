@@ -46,6 +46,8 @@
   .tag.trabajando { background:#fff2d8; color:#a86a00 } .tag.listo { background:#ddf5e7; color:#1d7a4b }
   .tag.caminando { background:#fde7df; color:#b4502f } .tag.durmiendo { background:#e8e6f6; color:#5a4fa8 }
   .tag.programando { background:#e3f0ff; color:#2f6fb4 }
+  .tag.reina { background:linear-gradient(90deg,#ffd23f,#f5b400); color:#4a1060 }
+  .miembro.reina { background:linear-gradient(90deg,rgba(255,210,63,.25),transparent); border:1px solid rgba(212,175,55,.6) }
   ol { list-style:none; margin:0; padding:0; display:grid; gap:6px }
   ol li { font-size:12.5px; padding:7px 10px; background:#f6f8fa; border-radius:10px; line-height:1.35 }
   ol li .f { font:600 11.5px ui-monospace, Menlo, monospace; color:var(--accent); word-break:break-all }
@@ -153,7 +155,7 @@ const PUE = (window.PERSONAJES || {}).puestos || {};
 const nombre = p => (PUE[p] || {}).apodo || ({ angel: 'Hadex' })[p] || p;
 const rol = p => (PUE[p] || {}).nombre || p;
 PUE.eduardo = { apodo: 'Eduardo', nombre: 'Gimnasio · bíceps', piel: '#d9a37a' };
-PUE.hanna = { apodo: 'Hanna', nombre: 'Gimnasio · cardio', piel: '#e8c3a8' };
+PUE.hanna = { apodo: '👑 Reina Hanna', nombre: 'Reina de la oficina · máximos privilegios', piel: '#e8c3a8' };
 PUE.luna = { apodo: 'Luna', nombre: 'Gimnasio · box', piel: '#e2b08a' };
 PUE.dahlia = { apodo: 'Dahlia', nombre: 'Gimnasio · funcional', piel: '#b98058' };
 PUE.analista = { apodo: 'Profe Chema', nombre: 'Analista deportivo', piel: '#c98f63' };
@@ -168,7 +170,7 @@ const COLOR = { jefe:'#d97757', archivista:'#6aa86b', investigador:'#3f7fc4', se
 const EMOJI = { jefe:'👔', archivista:'🗂️', investigador:'🔬', secretario:'📅', contador:'🧮', farmacologa:'💊', redactor:'✍️', disenador:'🎨',
   editor:'🎬', tutor:'📚', rescatista:'🚑', becario:'🧢', analista:'📊', 'mercados-nba':'🏀', 'mercados-nfl':'🏈', 'mercados-futbol':'⚽', eduardo:'🎰', angel:'🏀', hanna:'👓', luna:'💃', dahlia:'💃' };
 const QUE = {
-  hanna: 'Chaparrita de lentes con puntas azules. Hace cardio en la caminadora del gimnasio y no se baja hasta cumplir sus 10 km.',
+  hanna: 'La reina de la oficina: tiene los máximos privilegios. Despacha desde su trono, dicta decretos y Toñito le lleva su cafecito. Hasta Don Claudio le responde «¡Sí, Majestad!».',
   luna: 'Le pega al costal con combinaciones de box. Dice que es su terapia.',
   dahlia: 'Reina del entrenamiento funcional: saltos, burpees y nada de descanso.',
   eduardo: 'Día de bíceps todos los días. Su meta: brazos de acero para enero.',
@@ -191,7 +193,7 @@ const QUE = {
   becario: 'Atiende la recepción y apoya en lo que haga falta cuando una tarea no es de un puesto específico.',
 };
 const HERR = {
-  hanna: ['Cardio', 'Caminadora'], luna: ['Box', 'Costal'], dahlia: ['Funcional', 'Saltos'], goggins: ['Correr', 'Disciplina', 'STAY HARD'],
+  hanna: ['👑 Reina', 'Decretos', 'Máximos privilegios'], luna: ['Box', 'Costal'], dahlia: ['Funcional', 'Saltos'], goggins: ['Correr', 'Disciplina', 'STAY HARD'],
   eduardo: ['Bíceps', 'Mancuernas'], angel: ['Pierna', 'Sentadilla'],
   jefe: ['Reparte tareas', 'Junta resultados'], archivista: ['Obsidian', 'Plantillas', 'Auditoría de enlaces'],
   investigador: ['Búsqueda web', 'APA 7', 'research/'], secretario: ['Nota diaria', 'Gmail', 'Outlook'],
@@ -229,18 +231,22 @@ document.getElementById('escena').append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 500);
 const angosta = innerWidth < 820;
-const VISTA = angosta ? { pos: new THREE.Vector3(74, 82, 2), target: new THREE.Vector3(13, 0, 1.5) } : { pos: new THREE.Vector3(12, 50, 50), target: new THREE.Vector3(13, 0, 1.5) };   // en celular el edificio queda a lo largo de la pantalla
+const VISTA = angosta ? { pos: new THREE.Vector3(52, 84, 1.5), target: new THREE.Vector3(14, 0, 1.5) } : { pos: new THREE.Vector3(14, 64, 18), target: new THREE.Vector3(14, 0, 1.5) };   // en celular el edificio queda a lo largo de la pantalla
 camera.position.copy(VISTA.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(VISTA.target); controls.enableDamping = true; controls.dampingFactor = .12; controls.rotateSpeed = .45; controls.zoomSpeed = .55; controls.panSpeed = .9;
-const LIM = { minDistance: 7, maxDistance: 115, minPolarAngle: .25, maxPolarAngle: 1.3 };
+const LIM = { minDistance: 7, maxDistance: 95, minPolarAngle: .25, maxPolarAngle: 1.3 };
 Object.assign(controls, LIM); controls.screenSpacePanning = false; controls.zoomToCursor = false;
 // arrastrar = mover como mapa · clic derecho / dos dedos = girar · rueda / pellizco = acercar
 controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
 controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 controls.update();
-function encerrar() {   // que la cámara no se salga del terreno de la oficina
-  if (CAMINAR) return; const t = controls.target, c = { x: Math.min(X2 + 9, Math.max(X0 - 9, t.x)), y: Math.min(H + 1, Math.max(0, t.y)), z: Math.min(Z1 + 9, Math.max(Z0 - 9, t.z)) };
+// 🧱 la oficina es un lugar cerrado: barda alrededor y la cámara nunca sale de ella
+const BARDA = { x0: -26.5, x1: 54.5, z0: -19.5, z1: 19.5, alto: 92 };
+function dentro(v, m = 1) { v.x = Math.min(BARDA.x1 - m, Math.max(BARDA.x0 + m, v.x)); v.z = Math.min(BARDA.z1 - m, Math.max(BARDA.z0 + m, v.z)); v.y = Math.min(BARDA.alto, Math.max(.6, v.y)); return v }
+function encerrar() {
+  if (CAMINAR) { dentro(camera.position, .6); return }
+  dentro(camera.position); const t = controls.target, c = { x: Math.min(X2 + 4, Math.max(X0 - 4, t.x)), y: Math.min(H + 1, Math.max(0, t.y)), z: Math.min(Z1 + 4, Math.max(Z0 - 4, t.z)) };
   const dx = c.x - t.x, dy = c.y - t.y, dz = c.z - t.z; if (dx || dy || dz) { t.set(c.x, c.y, c.z); camera.position.x += dx; camera.position.y += dy; camera.position.z += dz }
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight) });
@@ -291,7 +297,7 @@ if (E.noche) { const l = new THREE.PointLight('#ffcf8a', 30, 30, 1.6); l.positio
 const SUELO_Y = E.alta ? -40 : -0.55;
 const exterior = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), mat(E.alta ? '#5f6f63' : (E.noche ? '#2a2730' : '#93a58c')));
 exterior.rotation.x = -Math.PI / 2; exterior.position.y = SUELO_Y; exterior.receiveShadow = true; scene.add(exterior);
-if (!E.alta) { const calle = new THREE.Mesh(new THREE.PlaneGeometry(600, 9), mat(E.noche ? '#1f1e24' : '#5c6168')); calle.rotation.x = -Math.PI / 2; calle.position.set(0, SUELO_Y + .01, 22); scene.add(calle) }
+if (false) { const calle = new THREE.Mesh(new THREE.PlaneGeometry(600, 9), mat(E.noche ? '#1f1e24' : '#5c6168')); calle.rotation.x = -Math.PI / 2; calle.position.set(0, SUELO_Y + .01, 22); scene.add(calle) }
 const texEdificio = lienzo(64, 128, (g) => {
   g.fillStyle = E.ciudad[0]; g.fillRect(0, 0, 64, 128);
   for (let y = 6; y < 124; y += 10) for (let x = 5; x < 60; x += 10) {
@@ -306,8 +312,8 @@ function edificio(x, z, w, d, h) {
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, SUELO_Y + h / 2, z); scene.add(b);
 }
 const azar = (() => { let s = 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280 })();
-for (let i = 0; i < 16; i++) edificio(-58 + i * 7.6, -34 - azar() * 14, 6 + azar() * 3, 6, Math.min(Math.abs(-58 + i * 7.6) < 14 ? 6 : 18, (E.alta ? 50 : 10) + azar() * 30));
-for (let i = 0; i < 7; i++) { edificio(-40 - azar() * 10, -20 + i * 8, 6, 6, (E.alta ? 45 : 8) + azar() * 25); edificio(60 + azar() * 10, -20 + i * 8, 6, 6, (E.alta ? 45 : 8) + azar() * 25) }
+if (false) for (let i = 0; i < 16; i++) edificio(-58 + i * 7.6, -34 - azar() * 14, 6 + azar() * 3, 6, Math.min(Math.abs(-58 + i * 7.6) < 14 ? 6 : 18, (E.alta ? 50 : 10) + azar() * 30));
+if (false) for (let i = 0; i < 7; i++) { edificio(-40 - azar() * 10, -20 + i * 8, 6, 6, (E.alta ? 45 : 8) + azar() * 25); edificio(60 + azar() * 10, -20 + i * 8, 6, 6, (E.alta ? 45 : 8) + azar() * 25) }
 
 // ── Piso ───────────────────────────────────────────────────────────────────
 function texSuelo(s) {
@@ -534,7 +540,18 @@ FILA_B.forEach((p, i) => cubiculo(p, XS[i], 1.0, PAS_B));
 
 // Sala vieja: ahora es zona de espera
 (() => {
-  sofa(15.5, -12.0, 0, 3.2); bloque(1.4, .38, .8, E.mueble, 15.5, 0, -10.2); planta(19.2, -6.6, 1.2); planta(11.6, -12.3, 1.2); planta(19.2, -12.2, 1.3);
+  // 👑 Sala del trono de la Reina Hanna
+  const ORO = mat('#ffd23f', { m: .8, r: .25 }), ROJO = mat('#9b1c2e', { r: .9 });
+  bloque(5.2, .3, 3.4, '#3a1d4a', 15.5, 0, -11.0); bloque(5.4, .05, 3.6, ORO, 15.5, .3, -11.0);          // tarima
+  bloque(1.5, .02, 5.2, ROJO, 15.5, .01, -6.9); bloque(1.6, .015, 5.3, ORO, 15.5, .005, -6.9);           // alfombra roja
+  bloque(1.2, .45, .95, ROJO, 15.5, .3, -11.55); bloque(1.3, .1, 1.05, ORO, 15.5, .75, -11.55);          // asiento
+  bloque(1.3, 2.3, .22, ORO, 15.5, .3, -12.1); bloque(1.0, 1.7, .05, ROJO, 15.5, .85, -11.97);           // respaldo
+  for (const dx of [-.62, .62]) { bloque(.14, .75, .95, ORO, 15.5 + dx, .3, -11.55); bola(.1, ORO, 15.5 + dx, 1.12, -11.1) }
+  for (const dx of [-.5, 0, .5]) bloque(.12, .3, .12, ORO, 15.5 + dx, 2.6, -12.1); bola(.12, mat('#e0115f', { e: '#7a0030' }), 15.5, 2.15, -11.97);
+  const estandarte = lienzo(128, 320, (c) => { c.fillStyle = '#9b1c2e'; c.fillRect(0, 0, 128, 320); c.fillStyle = '#ffd23f'; c.fillRect(0, 0, 128, 12); c.fillRect(0, 290, 128, 30); c.font = '72px serif'; c.textAlign = 'center'; c.fillText('👑', 64, 120); c.font = '900 22px Georgia, serif'; c.fillText('REINA', 64, 190); c.fillText('HANNA', 64, 222) });
+  for (const x of [12.6, 18.4]) { lamina(1.0, 2.5, estandarte, x, 1.7, Z0 + .28); cil(.05, .05, 1.9, ORO, x, 0, -9.4, scene, 8); bola(.13, mat('#ffd23f', { e: '#ffb800' }), x, 2.0, -9.4) }
+  const luzR = new THREE.PointLight('#ffd27a', 14, 9, 1.6); luzR.position.set(15.5, 2.8, -10.4); scene.add(luzR);
+  planta(19.2, -6.6, 1.2); planta(11.6, -12.3, 1.2); planta(19.2, -12.2, 1.3);
 })();
 // 🎄 Navidad: árbol, regalos, series de luces y nieve
 const NAV = { focos: [], nieve: null };
@@ -755,7 +772,7 @@ const ROPA = {
   'mercados-futbol': { camisa:'#7048e8', manga:'#7048e8', pantalon:'#f5f3ee', zapato:'#1b1418', pelo:'#d9b44a', peinado:'despeinado', frente:'liso' },
   rescatista:  { camisa:'#e07a1f', manga:'#e07a1f', pantalon:'#2c3e5c', zapato:'#1b1418', pelo:'#2d1f17', peinado:'corto', casco:'#d93a3a', bigote:true, frente:'rescate' },
   eduardo:     { camisa:'#9aa0a6', manga:'#d9a37a', pantalon:'#1d1d22', shorts:'#1d1d22', zapato:'#f5f3ee', pelo:'#2b1a10', peinado:'corto', barba:'#3a2414', frente:'liso' },
-  hanna:       { camisa:'#2a7a96', manga:'#e8c3a8', pantalon:'#101014', zapato:'#111114', pelo:'#08080e', pelo2:'#2a7a96', peinado:'largo', lentesCuad:true, pecas:true, pestanas:true, flequillo:true, cuadros:true, falda:'#0b0b0e', escala:[.78, .82, .78], frente:'liso' },
+  hanna:       { camisa:'#6b1fa8', manga:'#6b1fa8', corona:true, capa:'#9b1c2e', pantalon:'#101014', zapato:'#111114', pelo:'#08080e', pelo2:'#2a7a96', peinado:'largo', lentesCuad:true, pecas:true, pestanas:true, flequillo:true, cuadros:true, falda:'#0b0b0e', escala:[.78, .82, .78], frente:'liso' },
   luna:        { camisa:'#ff6b9a', manga:'#e2b08a', pantalon:'#1d1d22', zapato:'#2dd4ff', pelo:'#ef6fb0', peinado:'chongo', frente:'liso' },
   dahlia:      { camisa:'#2dd4ff', manga:'#b98058', pantalon:'#2a2a33', zapato:'#f2c230', pelo:'#2b1d14', peinado:'chongo', frente:'liso' },
   angel:       { camisa:'#d4af37', manga:'#c98f65', pantalon:'#2f3440', shorts:'#2f3440', zapato:'#f5f3ee', pelo:'#2b1d14', peinado:'corto', frente:'liso' },
@@ -840,7 +857,7 @@ function personaje(p) {
   if (r.pelo2) { bloque(.57, .3, .11, r.pelo2, 0, -.16, -.26, cabeza); bloque(.09, .2, .21, r.pelo2, -.27, -.05, .12, cabeza); bloque(.09, .2, .21, r.pelo2, .27, -.05, .12, cabeza); bloque(.1, .2, .1, r.pelo2, -.1, .3, .26, cabeza) }
   if (r.sombrero) { bloque(.95, .05, .95, r.sombrero, 0, .5, 0, cabeza); bloque(.56, .16, .56, r.sombrero, 0, .5, 0, cabeza); bloque(.58, .05, .58, '#e0457b', 0, .52, 0, cabeza) }
   if (r.falda) bloque(.68, .22, .4, r.falda, 0, .62, 0, cuerpo);
-  if (r.capa) bloque(.66, 1.0, .06, r.capa, 0, .45, -.2, cuerpo);
+  if (r.capa) { bloque(.74, 1.25, .06, r.capa, 0, .2, -.21, cuerpo); bloque(.8, .1, .1, '#f7f7f2', 0, 1.42, -.2, cuerpo); for (let i = 0; i < 4; i++) bloque(.05, .05, .02, '#111', -.24 + i * .16, 1.44, -.14, cuerpo) }
   if (r.peinado === 'chongo') bloque(.24, .22, .24, mPelo, 0, .55, -.14, cabeza);
   if (r.peinado === 'despeinado') for (const [x, z] of [[-.15, .05], [.1, -.1], [.18, .12], [-.05, -.18]]) bloque(.12, .12, .12, mPelo, x, .58, z, cabeza);
   if (r.peinado === 'largo') { bloque(.56, .62, .1, mPelo, 0, -.16, -.26, cabeza); bloque(.08, .42, .2, mPelo, -.27, -.05, .12, cabeza); bloque(.08, .42, .2, mPelo, .27, -.05, .12, cabeza); bloque(.54, .1, .1, mPelo, 0, .44, .23, cabeza) }
@@ -855,8 +872,12 @@ function personaje(p) {
   if (r.audifonos) { bloque(.62, .05, .08, '#2a2a30', 0, .66, 0, cabeza); bloque(.08, .2, .2, r.audifonos, -.3, .2, 0, cabeza); bloque(.08, .2, .2, r.audifonos, .3, .2, 0, cabeza) }
   if (r.diadema) { bloque(.6, .04, .06, '#2a2a30', 0, .55, 0, cabeza); bloque(.06, .14, .14, '#4a4a52', .28, .2, 0, cabeza); const m = bloque(.03, .03, .26, '#4a4a52', .24, .12, .14, cabeza); m.rotation.y = -.5 }
   if (r.lapiz) { const l = bloque(.03, .03, .24, '#f2c230', .27, .32, .02, cabeza); l.rotation.x = .3 }
-  // 🎅 Gorro navideño
-  { const yG = (r.casco || r.birrete || r.sombrero || r.gorro || r.gorra || r.boina || r.visera) ? .66 : .54;
+  // 🎅 Gorro navideño (la reina usa corona)
+  if (r.corona) { const O = mat('#ffd23f', { m: .8, r: .25, e: '#5a4200' });
+    bloque(.58, .12, .58, O, 0, .56, 0, cabeza);
+    for (const [x, z] of [[-.25, -.25], [.25, -.25], [-.25, .25], [.25, .25], [0, .27], [0, -.27], [.27, 0], [-.27, 0]]) bloque(.09, .16, .09, O, x, .68, z, cabeza);
+    bola(.05, mat('#e0115f', { e: '#7a0030' }), 0, .63, .3, cabeza); bola(.04, mat('#1f8fff', { e: '#0a3a80' }), .3, .63, 0, cabeza); bola(.04, mat('#3ddc84', { e: '#0a5a2a' }), -.3, .63, 0, cabeza) }
+  else { const yG = (r.casco || r.birrete || r.sombrero || r.gorro || r.gorra || r.boina || r.visera) ? .66 : .54;
     cil(.3, .3, .09, '#f7f7f2', 0, yG, 0, cabeza, 14);
     const cono = cil(0, .26, .4, mat('#d62b2b', { r: .9 }), 0, yG + .07, 0, cabeza, 14); cono.rotation.z = -.25; cono.position.x = .06;
     bola(.075, '#f7f7f2', .16, yG + .46, 0, cabeza) }
@@ -877,13 +898,17 @@ LUG.eduardo = {}; LUG.angel = {}; LUG.hanna = {}; LUG.luna = {}; LUG.dahlia = {}
 const _SY = -0.55;
 for (const [p, x, dir] of [])
   AG[p] = { p, base: H, x: p === 'hanna' ? X2 - 3.4 : X2 - 3.4, z: x, dir, ruta: [], sentado: false, trabajando: false, dormido: false, lleva: null, ocupado: true, casino: true, globo: null, tarea: null, cola: Promise.resolve(), partes: personaje(p) };
-const ENTRENA = { eduardo: [X1 + 9.5, Z0 + 3.3, Math.PI, 'curl'], angel: [X1 + 16, -8.2, Math.PI, 'sentadilla'], hanna: [X1 + 6.6, 8.6, Math.PI, 'caminadora'], luna: [X1 + 20, 3.6, 0, 'costal'], dahlia: [X1 + 14.1, 5.5, 0, 'saltos'] };
+const ENTRENA = { eduardo: [X1 + 9.5, Z0 + 3.3, Math.PI, 'curl'], angel: [X1 + 16, -8.2, Math.PI, 'sentadilla'], luna: [X1 + 20, 3.6, 0, 'costal'], dahlia: [X1 + 14.1, 5.5, 0, 'saltos'] };
 for (const p in ENTRENA) { const [x, z, dir, ej] = ENTRENA[p];
   AG[p] = { p, base: H + (ej === 'caminadora' ? .19 : 0), x, z, dir, ruta: [], sentado: false, trabajando: false, dormido: false, lleva: null, ocupado: true, casino: true, ejercicio: ej, globo: null, tarea: null, cola: Promise.resolve(), partes: personaje(p) };
   const P = AG[p].partes; P.brazos.forEach(b => b.scale.set(1.5, 1.05, 1.5)); P.cuerpo.scale.set(1.15, 1, 1.12);   // mamados 💪
   if (ej === 'curl' || ej === 'saltos') P.brazos.forEach(b => { const g = new THREE.Group(); g.position.y = -.74; b.add(g); const h = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .3, 8), mat('#c9ccd2', { m: .9 })); h.rotation.z = Math.PI / 2; g.add(h); for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.BoxGeometry(.08, .16, .16), mat('#111114')); q.position.x = s * .14; g.add(q) } });
   if (ej === 'sentadilla') { const g = new THREE.Group(); g.position.set(0, 1.62, -.22); P.cuerpo.add(g); const b = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.9, 8), mat('#c9ccd2', { m: .9 })); b.rotation.z = Math.PI / 2; g.add(b); for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .07, 16), mat('#d4af37', { m: .6 })); d.rotation.z = Math.PI / 2; d.position.x = s * .75; g.add(d) } }
 }
+// 👑 la reina en su trono
+LUG.hanna = { asiento: { x: 15.5, z: -11.45 }, salida: [], llegada: [{ x: 14.6, z: PAS_A }, { x: 14.6, z: -7.6 }, { x: 15.5, z: -8.9 }], pasillo: PAS_A };
+AG.hanna = { p: 'hanna', base: .3, x: 15.5, z: -11.45, dir: 0, ruta: [], sentado: true, reina: true, trabajando: false, dormido: false, lleva: null, ocupado: false, globo: null, tarea: null, cola: Promise.resolve(), partes: personaje('hanna') };
+{ const g = new THREE.Group(); g.position.set(0, -.7, .1); AG.hanna.partes.brazos[1].add(g); const v = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .8, 8), mat('#ffd23f', { m: .8 })); v.rotation.x = Math.PI / 2; v.position.z = .25; g.add(v); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.08, 1), mat('#e0115f', { e: '#7a0030' })); b.position.z = .66; g.add(b) }
 // 🏃 corredor de la pista
 LUG.goggins = {};
 AG.goggins = { p: 'goggins', base: SUELO_Y + .03, x: 0, z: 0, dir: 0, ruta: [], sentado: false, trabajando: false, dormido: false, lleva: null, ocupado: true, corre: 0, globo: null, tarea: null, cola: Promise.resolve(), partes: personaje('goggins') };
@@ -954,7 +979,8 @@ function animar(a, t) {
   else if (a.baile) { const w = Math.sin(t * 2 + a.baile.f); bi = bd = -2.7 + w * .15; pi = Math.sin(t * 4 + a.baile.f) * .35; pd = -pi; cy = w * .3 }
   else if (a.sentado) {
     y = -.27; pi = pd = -Math.PI / 2;
-    if (a.trabajando) { bi = -1.25 + Math.sin(t * 16) * .07; bd = -1.25 + Math.sin(t * 16 + Math.PI) * .07; ca = .1 }
+    if (a.reina) { bi = -.55; bd = habla ? -1.0 + Math.sin(t * 4) * .25 : -.75; ca = -.05; cy = Math.sin(t * .5) * .45 }
+    else if (a.trabajando) { bi = -1.25 + Math.sin(t * 16) * .07; bd = -1.25 + Math.sin(t * 16 + Math.PI) * .07; ca = .1 }
     else if (a.dormido) { bi = bd = -.4; ca = .42 + Math.sin(t * 1.6) * .03 }
     else if (a.voltea) { bi = bd = -.9; cy = a.voltea; ca = habla ? Math.sin(t * 6) * .05 : 0 }
     else { const k = a.p.length; bi = -1.2 + Math.sin(t * 9 + k) * .06; bd = -1.2 + Math.sin(t * 9 + k + Math.PI) * .06; ca = .08; cy = habla ? Math.sin(t * 2) * .15 : 0 }
@@ -983,7 +1009,7 @@ for (const p of ACT) {
   capas.append(e, g); ETQ[p] = { e, g };
 }
 const ZONAS = [['Dirección', -15.5, 2.9, -12.4], ["Gold's Gym · piso 1 💪", 34, H + 3.0, -11.8], ['🏃 Pista de carreras', -24, .6, 17.2], ['Cafetería', 16.6, 2.2, -3.2], ['Lounge', -16, 1.4, 4.2],
-  ['Recepción', 0, 1.6, 11.4], ['🎄 ¡Feliz Navidad!', -7, 3.4, 10.2], ['Zona colaborativa', 0, 2.9, -12.4]].map(([t, x, y, z]) => { const d = document.createElement('div'); d.className = 'zona'; d.textContent = t; capas.append(d); return { d, v: new THREE.Vector3(x, y, z) } });
+  ['Recepción', 0, 1.6, 11.4], ['👑 Trono de la Reina', 15.5, 3.3, -12.4], ['🎄 ¡Feliz Navidad!', -7, 3.4, 10.2], ['Zona colaborativa', 0, 2.9, -12.4]].map(([t, x, y, z]) => { const d = document.createElement('div'); d.className = 'zona'; d.textContent = t; capas.append(d); return { d, v: new THREE.Vector3(x, y, z) } });
 const _v = new THREE.Vector3();
 function aPantalla(v) { _v.copy(v).project(camera); return { x: (_v.x + 1) / 2 * innerWidth, y: (1 - _v.y) / 2 * innerHeight, ok: _v.z < 1 && _v.z > -1 } }
 function etiquetas() {
@@ -1007,7 +1033,7 @@ function etiquetas() {
 let SEL = null, vuelo = null;
 const anillo = new THREE.Mesh(new THREE.RingGeometry(.48, .6, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, side: THREE.DoubleSide }));
 anillo.rotation.x = -Math.PI / 2; anillo.visible = false; scene.add(anillo);
-function volar(pos, target, ms = 1400, extra = {}) { vuelo = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), i: 0, ms, f0: camera.fov, ...extra } }
+function volar(pos, target, ms = 1400, extra = {}) { vuelo = { p0: camera.position.clone(), t0: controls.target.clone(), p1: (extra.fov === 62 ? pos.clone() : dentro(pos.clone())), t1: target.clone(), i: 0, ms, f0: camera.fov, ...extra } }
 function avanzarVuelo(dt) {
   if (!vuelo) return; vuelo.i = Math.min(1, vuelo.i + dt * 1000 / vuelo.ms);
   const k = vuelo.i < .5 ? 4 * vuelo.i ** 3 : 1 - Math.pow(-2 * vuelo.i + 2, 3) / 2;
@@ -1060,14 +1086,14 @@ renderer.domElement.addEventListener('pointermove', e => { const t = performance
 
 // ── Panel ──────────────────────────────────────────────────────────────────
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function estadoDe(a) { return a.ruta.length ? ['caminando', 'caminando'] : a.corre ? ['caminando', 'corriendo 🏃'] : a.casino ? ['listo', 'entrenando 💪'] : a.trabajando ? ['trabajando', 'trabajando'] : a.dormido ? ['durmiendo', 'durmiendo'] : a.voltea ? ['programando', 'hablando de IA 🤖'] : ['programando', 'programando 💻'] }
+function estadoDe(a) { return a.reina ? ['reina', '👑 reinando'] : a.ruta.length ? ['caminando', 'caminando'] : a.corre ? ['caminando', 'corriendo 🏃'] : a.casino ? ['listo', 'entrenando 💪'] : a.trabajando ? ['trabajando', 'trabajando'] : a.dormido ? ['durmiendo', 'durmiendo'] : a.voltea ? ['programando', 'hablando de IA 🤖'] : ['programando', 'programando 💻'] }
 let DATOS = null;
 function pintarFicha() {
   const f = document.getElementById('ficha'); if (!SEL) { f.hidden = true; return }
   const p = SEL, a = AG[p], [cl, tx] = estadoDe(a);
   const hist = (DATOS && DATOS.historial && DATOS.historial[p]) || [];
   const movs = historial.filter(h => h.de === p || h.para === p).slice(0, 5);
-  const ahora = a.ruta.length && a.lleva ? `📁 Llevando ${a.lleva}` : a.trabajando && a.tarea ? a.tarea : a.corre ? '🏃 Dando vueltas a la pista: STAY HARD' : a.casino ? '💪 Entrenando en el gimnasio para ponerse mamado' : a.dormido ? '💤 Oficina cerrada: durmiendo' : a.vida ? '😄 Despejándose un rato; si llega trabajo, se enfoca' : '💻 Programando en su escritorio y platicando de IA; si llega chamba, se enfoca';
+  const ahora = a.ruta.length && a.lleva ? `📁 Llevando ${a.lleva}` : a.trabajando && a.tarea ? a.tarea : a.reina ? '👑 En su trono: máximos privilegios en toda la oficina' : a.corre ? '🏃 Dando vueltas a la pista: STAY HARD' : a.casino ? '💪 Entrenando en el gimnasio para ponerse mamado' : a.dormido ? '💤 Oficina cerrada: durmiendo' : a.vida ? '😄 Despejándose un rato; si llega trabajo, se enfoca' : '💻 Programando en su escritorio y platicando de IA; si llega chamba, se enfoca';
   f.hidden = false;
   f.innerHTML = `<div class="cab"><div class="ava" style="background:${COLOR[p]}22">${EMOJI[p]}</div><div><b>${esc(nombre(p))}</b><small>${esc(rol(p))}</small></div><span class="tag ${cl}">${tx}</span></div>
     <p>${esc(QUE[p])}</p>
@@ -1078,14 +1104,15 @@ function pintarFicha() {
     <button class="volver" id="volver">← Ver toda la oficina</button>`;
   document.getElementById('volver').onclick = generalView;
 }
+COLOR.goggins = '#ffcf4a'; EMOJI.goggins = '🏃'; EMOJI.hanna = '👑'; COLOR.hanna = '#ffd23f';
 const equipo = document.getElementById('equipo'), FILAS = {};
-for (const p of ORDEN) {
-  const b = document.createElement('button'); b.className = 'miembro'; b.onclick = () => seleccionar(p);
+for (const p of ['hanna', ...ORDEN]) {
+  const b = document.createElement('button'); b.className = 'miembro' + (p === 'hanna' ? ' reina' : ''); b.onclick = () => seleccionar(p);
   b.innerHTML = `<div class="ava" style="background:${COLOR[p]}22">${EMOJI[p]}</div><div><b>${esc(nombre(p))}</b><small>${esc(rol(p))}</small></div><span class="tag"></span>`;
   equipo.append(b); FILAS[p] = b;
 }
 function pintarEquipo(forzar) {
-  for (const p of ORDEN) {
+  for (const p of ['hanna', ...ORDEN]) {
     const b = FILAS[p], g = b.querySelector('.tag'), [cl, tx] = estadoDe(AG[p]);
     if (g.textContent !== tx || forzar) { g.textContent = tx; g.className = 'tag ' + cl }
     b.classList.toggle('sel', p === SEL);
@@ -1266,12 +1293,27 @@ setInterval(async () => {
 const GYM_FRASES = {
   eduardo: ['¡Una más! 💪', 'Día de bíceps, como diario 😤', 'Estos brazos van a ser de acero para enero', 'Bombeando… 🔥'],
   angel: ['¡Día de pierna! 🦵', 'Abajo… y arriba 💪', 'Nunca me salto la sentadilla', 'Otra serie y me tomo la proteína 🥤'],
-  hanna: ['Voy en el kilómetro 7 🏃‍♀️', 'Cardio con villancicos 🎄', 'No me bajo hasta los 10 km 👓', 'Sudando el pavo de Navidad 🦃'],
   luna: ['Jab, jab, directo 🥊', '¡Toma, costal! 💥', 'Esto es mejor que terapia 😤', 'Uno-dos, uno-dos 🥊'],
   dahlia: ['¡Vamos, vamos! ⚡', '20 saltos más 🔥', 'Funcional o nada 💪', 'Ni un descanso, equipo 😤'],
 };
 const CORO_GYM = ['No pain, no gain 💪', '¡Que se oiga ese STAY HARD! 🔥', 'Hoy entrenamos, mañana también', 'Hidrátense, cracks 💧', '¡Mamados para Año Nuevo! 🎆'];
 setInterval(() => { if (!P1.visible) return; const p = al(Object.keys(GYM_FRASES)); decir(AG[p], Math.random() < .2 ? al(CORO_GYM) : al(GYM_FRASES[p]), 3200) }, 3500);
+
+// ── 👑 Privilegios de la Reina Hanna ──
+const DECRETOS = ['📜 Decreto real: hoy hay pizza para todos 🍕', '👑 Que nadie me interrumpa, estoy reinando', '📜 Decreto real: viernes de pijama 🎄', 'Toñito, ¿y mi cafecito? ☕', '👑 Don Claudio, quiero el reporte en mi trono', '📜 Decreto real: aumento de croquetas para el equipo 🍪', '👑 Aquí mando yo, y se nota', '📜 Decreto real: música navideña todo el día 🎶'];
+const SI_MAJESTAD = ['¡Sí, Majestad! 👑', 'A sus órdenes, Reina 🙇', 'Como ordene, Majestad', '¡Larga vida a la Reina! 👑'];
+setInterval(() => {
+  if (CERRADA) return; const h = AG.hanna; decir(h, al(DECRETOS), 3600);
+  const quien = ORDEN.filter(p => libreEsc(AG[p]) || p === 'jefe'); if (quien.length) setTimeout(() => decir(AG[al(quien)], al(SI_MAJESTAD), 2600), 1800);
+}, 11000);
+async function servirReina() {   // privilegio: Toñito le lleva café a su trono
+  const x = AG.becario; if (CERRADA || x.trabajando || x.ocupado || x.casaP || !x.sentado) return;
+  x.ocupado = true; x.lleva = '☕'; decir(x, '☕ Voy con el café de la Reina', 2400);
+  const ida = rutaDe('becario', 'hanna'); await caminar(x, ida); x.dir = Math.PI;
+  decir(x, 'Su café, Majestad ☕🙇', 2600); await espera(1400); x.lleva = null; decir(AG.hanna, 'Gracias, plebeyo 👑', 2400); await espera(900);
+  await caminar(x, ida.slice(0, -1).reverse().concat([{ ...LUG.becario.asiento }])); sentarse(x); x.ocupado = false;
+}
+setTimeout(servirReina, 8000); setInterval(servirReina, 70000);
 
 // ── Pista de carreras alrededor de la oficina ──
 const PISTA = { x0: X0 - 3.6, x1: X2 + 3.6, z0: Z0 - 3.6, z1: Z1 + 3.6, r: 4, ancho: 2.6 };
@@ -1289,6 +1331,13 @@ const PISTA = { x0: X0 - 3.6, x1: X2 + 3.6, z0: Z0 - 3.6, z1: Z1 + 3.6, r: 4, an
   for (const xx of [(x0 + x1) / 2 - 2.2, (x0 + x1) / 2 + 2.2]) bloque(.12, 3.2, .12, '#2b2d31', xx, SUELO_Y, z1 + ancho / 2 + .3);
   lamina(4.4, 1.4, cartel, (x0 + x1) / 2, SUELO_Y + 3.4, z1 + ancho / 2 + .3, Math.PI);
 })();
+(() => {   // 🧱 barda que cierra la oficina
+  const { x0, x1, z0, z1 } = BARDA, h = 3.2, y = SUELO_Y, M = mat('#2e2633', { r: .9 }), O = mat('#d4af37', { m: .6, r: .35 });
+  for (const [cx, cz, w, d] of [[(x0 + x1) / 2, z0, x1 - x0, .5], [(x0 + x1) / 2, z1, x1 - x0, .5], [x0, 0, .5, z1 - z0], [x1, 0, .5, z1 - z0]]) { bloque(w, h, d, M, cx, y, cz); bloque(w + .1, .12, d + .1, O, cx, y + h, cz) }
+  for (let x = x0; x <= x1; x += 6) for (const z of [z0, z1]) { bloque(.8, h + .5, .8, M, x, y, z); bola(.2, mat('#ffd27a', { e: '#ffb800' }), x, y + h + .75, z) }
+  for (let z = z0 + 6; z < z1; z += 6) for (const x of [x0, x1]) { bloque(.8, h + .5, .8, M, x, y, z); bola(.2, mat('#ffd27a', { e: '#ffb800' }), x, y + h + .75, z) }
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat('#3a4a3a', { r: 1 })); piso.rotation.x = -Math.PI / 2; piso.position.set((x0 + x1) / 2, SUELO_Y + .005, (z0 + z1) / 2); piso.receiveShadow = true; piso.userData.ignorar = true; scene.add(piso);
+})();
 const _larPista = (() => { const { x0, x1, z0, z1, r } = PISTA; return 2 * (x1 - x0 - 2 * r) + 2 * (z1 - z0 - 2 * r) + 2 * Math.PI * r })();
 function puntoPista(d) {
   const { x0, x1, z0, z1, r } = PISTA, A = x1 - x0 - 2 * r, B = z1 - z0 - 2 * r, Q = Math.PI * r / 2; d = ((d % _larPista) + _larPista) % _larPista;
@@ -1303,7 +1352,7 @@ function correr(dt) { const g = AG.goggins; g.corre += dt * 5.2; const [x, z] = 
 setInterval(() => decir(AG.goggins, Math.random() < .7 ? 'STAY HARD! 🔥' : al(GRITOS), 2600), 3200);
 pintarTV(); setInterval(pintarTV, 6000);
 document.getElementById('piso').onclick = () => {
-  P1.visible = !P1.visible; for (const p of ['eduardo', 'angel', 'hanna', 'luna', 'dahlia']) AG[p].partes.raiz.visible = P1.visible;
+  P1.visible = !P1.visible; for (const p of ['eduardo', 'angel', 'luna', 'dahlia']) AG[p].partes.raiz.visible = P1.visible;
   document.getElementById('piso').textContent = P1.visible ? '🔎 Ver planta baja' : '💪 Ver piso 1';
 };
 document.getElementById('casino').onclick = () => { if (CAMINAR) salirCaminar(false); soltar(); if (!P1.visible) document.getElementById('piso').click(); volar(angosta ? new THREE.Vector3(36, 38, 30) : new THREE.Vector3(33, 26, 22), new THREE.Vector3(34, H, 0)) };
@@ -1395,15 +1444,15 @@ function pintarModo() {
     : (tactil ? '👆 Un dedo: mover · dos dedos: acercar y girar · toca los botones de abajo para ir a cada lugar' : '🖱️ Arrastra: mover · clic derecho: girar · rueda: acercar · usa los botones de abajo para ir a cada lugar');
 }
 document.getElementById('caminar').onclick = () => CAMINAR ? salirCaminar(true) : entrarCaminar();
-COLOR.goggins = '#ffcf4a'; EMOJI.goggins = '🏃';
+
 function irA(l) {
   if (CAMINAR) salirCaminar(false);
   document.querySelectorAll('#lugares button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   if (l === 'todo') return generalView();
   if (l === 'gym') return document.getElementById('casino').onclick();
   soltar();
-  if (l === 'oficina') { if (P1.visible) document.getElementById('piso').click(); return volar(angosta ? new THREE.Vector3(-1, 44, 40) : new THREE.Vector3(-1, 26, 22), new THREE.Vector3(-1, 0, 1)) }
-  if (l === 'pista') { const a = AG.goggins, c = centro(a); SEL = 'goggins'; anillo.material.color.set(COLOR.goggins); anillo.visible = true; volar(c.clone().add(new THREE.Vector3(7, 9, 12)), c); pintarFicha() }
+  if (l === 'oficina') { if (P1.visible) document.getElementById('piso').click(); return volar(angosta ? new THREE.Vector3(-1, 50, 17) : new THREE.Vector3(-1, 28, 16), new THREE.Vector3(-1, 0, 1)) }
+  if (l === 'pista') { const a = AG.goggins, c = centro(a); SEL = 'goggins'; anillo.material.color.set(COLOR.goggins); anillo.visible = true; const o = new THREE.Vector3(14 - c.x, 0, 0 - c.z).setLength(9); o.y = 8; volar(c.clone().add(o), c); pintarFicha() }
 }
 document.querySelectorAll('#lugares button').forEach(b => b.onclick = () => irA(b.dataset.l));
 function pintarPanel(o) {
