@@ -98,6 +98,7 @@
   body.sinpanel aside { display:none }
   body.sinpanel .ayuda { max-width:calc(100vw - 32px) }
   @media (max-width: 820px) { body.sinpanel .pad { bottom:24px } }
+  .zona.apagada { visibility: hidden }
 </style>
 </head>
 <body>
@@ -215,6 +216,9 @@ const Q = new URLSearchParams(location.search);
 const NUM = 3;
 const E = ESTILOS[NUM];
 const MUESTRA = true; // copia pública: demo sin datos reales
+const SOLO = true;
+const VIVOS = ['jefe', 'angel'];
+if (SOLO) PUE.angel = { apodo: 'Hadex', nombre: 'Tu cubículo', piel: '#c98f65' };
 document.getElementById('titulo').textContent = E.titulo;
 document.getElementById('subtitulo').textContent = 'Gimnasio y oficina · 3D';
 const barra = document.getElementById('estilos');
@@ -444,7 +448,7 @@ function sofa(x, z, rot, largo = 2.2, padre = scene) {
 function cartel(p) {
   const C = { jefe:['👔','DIRECCIÓN'], archivista:['🗂️','ARCHIVO'], investigador:['🔬','LABORATORIO'], secretario:['📅','NOV 2026'], contador:['🧮','$ FLORES'],
     farmacologa:['💊','Rx DOSIS'], redactor:['✍️','ESCRIBE TÚ'], disenador:['🎨','DISEÑO'], editor:['🎬','EN EDICIÓN'], tutor:['📚','IPETH 1B'],
-    rescatista:['🚑','XABCDE'], becario:['💪','¡TÚ PUEDES!'], analista:['📊','PRONÓSTICOS'], 'mercados-nba':['🏀','PROPS NBA'], 'mercados-nfl':['🏈','PROPS NFL'], 'mercados-futbol':['⚽','PROPS FÚTBOL'] }[p];
+    rescatista:['🚑','XABCDE'], becario:['💪','¡TÚ PUEDES!'], angel:['💻','HADEX'], analista:['📊','PRONÓSTICOS'], 'mercados-nba':['🏀','PROPS NBA'], 'mercados-nfl':['🏈','PROPS NFL'], 'mercados-futbol':['⚽','PROPS FÚTBOL'] }[p];
   return lienzo(256, 160, (g) => {
     g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, 256, 160); g.fillStyle = COLOR[p]; g.fillRect(0, 0, 256, 36);
     g.fillStyle = '#fff'; g.font = '800 21px Inter, Helvetica, sans-serif'; g.fillText(C[1], 12, 26);
@@ -1016,6 +1020,7 @@ function etiquetas() {
   const ahora = performance.now(), lejos = camera.position.distanceTo(controls.target);
   for (const p of ACT) {
     const a = AG[p], { e, g } = ETQ[p];
+    if (SOLO && !VIVOS.includes(p)) { e.style.display = 'none'; g.hidden = true; continue }
     const s = aPantalla(new THREE.Vector3(a.x, (a.base || 0) + (a.sentado ? 2.05 : 2.35) * (a.p === 'hanna' ? .85 : 1), a.z));
     if (a.casino && !P1.visible) { e.style.display = 'none'; g.hidden = true; continue }
     e.style.display = s.ok ? '' : 'none'; e.style.left = s.x + 'px'; e.style.top = s.y + 'px';
@@ -1106,13 +1111,14 @@ function pintarFicha() {
 }
 COLOR.goggins = '#ffcf4a'; EMOJI.goggins = '🏃'; EMOJI.hanna = '👑'; COLOR.hanna = '#ffd23f';
 const equipo = document.getElementById('equipo'), FILAS = {};
-for (const p of ['hanna', ...ORDEN]) {
+const LISTA = SOLO ? VIVOS : ['hanna', ...ORDEN];
+for (const p of LISTA) {
   const b = document.createElement('button'); b.className = 'miembro' + (p === 'hanna' ? ' reina' : ''); b.onclick = () => seleccionar(p);
   b.innerHTML = `<div class="ava" style="background:${COLOR[p]}22">${EMOJI[p]}</div><div><b>${esc(nombre(p))}</b><small>${esc(rol(p))}</small></div><span class="tag"></span>`;
   equipo.append(b); FILAS[p] = b;
 }
 function pintarEquipo(forzar) {
-  for (const p of ['hanna', ...ORDEN]) {
+  for (const p of LISTA) {
     const b = FILAS[p], g = b.querySelector('.tag'), [cl, tx] = estadoDe(AG[p]);
     if (g.textContent !== tx || forzar) { g.textContent = tx; g.className = 'tag ' + cl }
     b.classList.toggle('sel', p === SEL);
@@ -1140,17 +1146,17 @@ async function leer() {
 }
 function aplicar(d) {
   const e = d.escritorios || {};
-  if (d.entrega && d.entrega.desde !== prevEntrega) {
+  if (!SOLO && d.entrega && d.entrega.desde !== prevEntrega) {
     if (!primera) { const acc = (e[d.entrega.para] || {}).accion || ''; delegar(d.entrega.para, acc.replace(/^recibe: /, '')) }
     prevEntrega = d.entrega.desde;
   }
-  for (const t of d.traslados || []) {
+  for (const t of SOLO ? [] : d.traslados || []) {
     const k = t.de + t.para + t.archivo + t.desde; if (vistos.has(k)) continue; vistos.add(k);
     if (t.para === 'jefe' && t.archivo === 'resultado.md') continue;
     if (!primera) trasladar(t.de, t.para, t.archivo);
   }
   for (const p of ORDEN) {
-    const s = e[p]; if (!s) continue; const a = AG[p];
+    const s = e[p]; if (!s || (SOLO && p !== 'jefe')) continue; const a = AG[p];
     if (!primera && prevEst[p] && prevEst[p] !== 'listo' && s.estado === 'listo' && p !== 'jefe') trasladar(p, 'jefe', 'resultado', '¡Listo, jefe! ✅', '¡Excelente! 🙌');
     if (!a.ocupado) {
       a.trabajando = s.estado === 'trabajando' || s.estado === 'pensando'; a.dormido = CERRADA;
@@ -1168,11 +1174,11 @@ function dormirTodos() {
 function pintarPill() {
   const el = document.getElementById('pill'), alguien = ORDEN.some(p => AG[p].trabajando || AG[p].ocupado);
   el.className = 'pill vidrio' + (enVivo || MUESTRA ? ' vivo' : '');
-  el.lastChild.textContent = CERRADA ? 'Oficina cerrada 🌙 · di «buenos días equipo»' : alguien ? 'En vivo · trabajando' : 'Oficina activa · conviviendo 😄';
+  el.lastChild.textContent = SOLO ? 'Modo solo · Don Claudio y Hadex' : CERRADA ? 'Oficina cerrada 🌙 · di «buenos días equipo»' : alguien ? 'En vivo · trabajando' : 'Oficina activa · conviviendo 😄';
 }
 for (const p of ORDEN) AG[p].dormido = false; pintarPill(); // copia pública: no lee el estado real de la Mac
 
-if (MUESTRA) {
+if (MUESTRA && !SOLO) {
   const s = { jefe: '📋 reparte tareas', investigador: '🔍 busca fuentes', farmacologa: '🧮 calcula goteos', secretario: '📧 revisa correos', disenador: '🎨 diseña la expo' };
   for (const p in s) Object.assign(AG[p], { trabajando: true, dormido: false, tarea: s[p] });
   setTimeout(() => trasladar('tutor', 'investigador', 'quiz-anatomia.md', 'Doc Memo, ¿me lo resuelves?', '¡Va! 🔬'), 300);
@@ -1278,7 +1284,7 @@ const NAVIDAD = ['🎄 ¡Feliz Navidad, equipo!', '🎅 Jo, jo, jo… a programa
 const VECINOS = p => { for (const F of [FILA_A, FILA_B]) { const i = F.indexOf(p); if (i >= 0) return [F[i - 1], F[i + 1]].filter(Boolean) } return [] };
 const libreEsc = a => a && a.sentado && !a.ruta.length && !a.trabajando && !a.dormido && !a.ocupado && !a.casaP && !a.charlando;
 setInterval(async () => {
-  if (CERRADA) return;
+  if (CERRADA || SOLO) return;
   const libres = ORDEN.filter(p => libreEsc(AG[p])); if (!libres.length) return;
   const a = AG[al(libres)], vec = VECINOS(a.p).filter(p => libreEsc(AG[p]));
   if (vec.length && Math.random() < .6) {
@@ -1303,11 +1309,11 @@ setInterval(() => { if (!P1.visible) return; const p = al(Object.keys(GYM_FRASES
 const DECRETOS = ['📜 Decreto real: hoy hay pizza para todos 🍕', '👑 Que nadie me interrumpa, estoy reinando', '📜 Decreto real: viernes de pijama 🎄', 'Toñito, ¿y mi cafecito? ☕', '👑 Don Claudio, quiero el reporte en mi trono', '📜 Decreto real: aumento de croquetas para el equipo 🍪', '👑 Aquí mando yo, y se nota', '📜 Decreto real: música navideña todo el día 🎶'];
 const SI_MAJESTAD = ['¡Sí, Majestad! 👑', 'A sus órdenes, Reina 🙇', 'Como ordene, Majestad', '¡Larga vida a la Reina! 👑'];
 setInterval(() => {
-  if (CERRADA) return; const h = AG.hanna; decir(h, al(DECRETOS), 3600);
+  if (CERRADA || SOLO) return; const h = AG.hanna; decir(h, al(DECRETOS), 3600);
   const quien = ORDEN.filter(p => libreEsc(AG[p]) || p === 'jefe'); if (quien.length) setTimeout(() => decir(AG[al(quien)], al(SI_MAJESTAD), 2600), 1800);
 }, 11000);
 async function servirReina() {   // privilegio: Toñito le lleva café a su trono
-  const x = AG.becario; if (CERRADA || x.trabajando || x.ocupado || x.casaP || !x.sentado) return;
+  const x = AG.becario; if (CERRADA || SOLO || x.trabajando || x.ocupado || x.casaP || !x.sentado) return;
   x.ocupado = true; x.lleva = '☕'; decir(x, '☕ Voy con el café de la Reina', 2400);
   const ida = rutaDe('becario', 'hanna'); await caminar(x, ida); x.dir = Math.PI;
   decir(x, 'Su café, Majestad ☕🙇', 2600); await espera(1400); x.lleva = null; decir(AG.hanna, 'Gracias, plebeyo 👑', 2400); await espera(900);
@@ -1497,13 +1503,39 @@ document.getElementById('vofi').onclick = () => { soltar(); volar(new THREE.Vect
 document.getElementById('hamb').onclick = () => { const m = document.getElementById('menu'); m.hidden = !m.hidden; document.getElementById('hamb').textContent = m.hidden ? '☰' : '✕'; document.getElementById('hamb').setAttribute('aria-expanded', String(!m.hidden)) };
 if (Q.has('caminar')) setTimeout(entrarCaminar, 400);
 
+// ── Modo solo (solo.json): todo apagado menos Don Claudio y tu cubículo ─────
+if (SOLO) {
+  const a = AG.angel, L = LUG.angel = { ...LUG.archivista }, P = a.partes;
+  delete a.casino; delete a.ejercicio;
+  Object.assign(a, { base: 0, x: L.asiento.x, z: L.asiento.z, dir: 0, sentado: true, ocupado: false, dormido: false });
+  P.raiz.visible = true; P.cuerpo.scale.set(1, 1, 1); P.brazos.forEach(b => b.scale.set(1, 1, 1));
+  P.cuerpo.children.filter(c => c.isGroup && Math.abs(c.position.y - 1.62) < .01).forEach(c => P.cuerpo.remove(c));
+  PANT.angel = PANT.archivista; delete PANT.archivista;
+  lamina(1.0, .62, cartel('angel'), XS[0] + .85, .86, -5.6 + .07, 0);
+  for (const p of ACT) if (!VIVOS.includes(p)) AG[p].partes.raiz.visible = false;
+  P1.visible = false; NAV.nieve.visible = false;
+  const pantallas = VIVOS.map(p => PANT[p]);
+  scene.traverse(o => {
+    if (o.isLight) o.intensity *= .09;
+    if (o.isMesh) for (const m of [].concat(o.material)) if (m.emissive && !pantallas.includes(m)) m.emissiveIntensity = 0;
+  });
+  scene.background = new THREE.Color('#05060a'); scene.fog = null;
+  for (const [x, z] of [[-15.5, -9.6], [XS[0] - .3, -4.2]]) { const l = new THREE.PointLight('#ffd9a0', 22, 7, 1.4); l.position.set(x, 2.8, z); scene.add(l) }
+  document.querySelectorAll('.zona').forEach(d => { if (d.textContent !== 'Dirección') d.classList.add('apagada') });
+  if (MUESTRA) Object.assign(AG.jefe, { trabajando: true, dormido: false, tarea: '📋 modo solo' });
+  EMOJI.angel = '💻'; FILAS.angel.querySelector('.ava').textContent = '💻';
+  VISTA.pos.set(-12, angosta ? 26 : 15, 5); VISTA.target.set(-12, 0, -7.2);
+  camera.position.copy(VISTA.pos); controls.target.copy(VISTA.target);
+  for (const b of document.querySelectorAll('#lugares button')) if (b.dataset.l !== 'todo') b.hidden = true;
+}
+
 // ── Bucle ──────────────────────────────────────────────────────────────────
 const reloj = new THREE.Clock(); let ultimoPanel = 0;
 function cuadro() {
   const dt = Math.min(.05, reloj.getDelta()), t = reloj.elapsedTime;
   for (const p of ACT) { mover(AG[p], dt); animar(AG[p], t) }
   correr(dt);
-  vigilarTrabajo(); navidad(t, dt);
+  vigilarTrabajo(); if (!SOLO) navidad(t, dt); else for (const p of ORDEN) if (!VIVOS.includes(p)) AG[p].dormido = true;
   avanzarVuelo(dt); moverCamara(dt); seguir(); controls.update(); if (!vuelo) encerrar();
   renderer.render(scene, camera); etiquetas();
   if (t - ultimoPanel > .4) { ultimoPanel = t; pintarEquipo(); if (SEL) { const f = document.getElementById('ficha'); const tag = f.querySelector('.tag'); const [cl, tx] = estadoDe(AG[SEL]); if (tag && tag.textContent !== tx) pintarFicha() } }
